@@ -1,8 +1,9 @@
 from urllib.parse import urlsplit, urljoin
 from bs4 import BeautifulSoup, Tag
 import sys
+import requests
 
-def normalize_url(url):
+def normalize_url(url: str) -> str:
     split_url = urlsplit(url)
     normalized_url = split_url.netloc + split_url.path
     normalized_url = normalized_url.rstrip("/")
@@ -56,7 +57,14 @@ def extract_page_data(html: str, page_url: str):
     page_info["image_urls"] = get_images_from_html(html, page_url)
     return page_info
 
+def get_html(url):
+    try:
+        request = requests.get(url, headers={"User-Agent": "BootCrawler/1.0"})
+    except Exception as e:
+        raise Exception(f"Error while fetching {url}: {e}")
+    if request.status_code >= 400:
+        raise Exception(f"HTTP status code {request.status_code}")
+    if not "text/html" in request.headers["content-type"]:
+        raise Exception(f'Content type is {request.headers["content-type"]} rather than text/html')
 
-
-def main():
-    print(sys.argv[1])
+    return request.text
