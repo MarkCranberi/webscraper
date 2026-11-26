@@ -61,7 +61,8 @@ def get_html(url):
     try:
         request = requests.get(url, headers={"User-Agent": "BootCrawler/1.0"})
     except Exception as e:
-        raise Exception(f"Error while fetching {url}: {e}")
+        print(f"Error while fetching {url}: {e}")
+        return
     if request.status_code >= 400:
         raise Exception(f"HTTP status code {request.status_code}")
     if not "text/html" in request.headers["content-type"]:
